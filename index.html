@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise 💕</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Mali',cursive;
+  background:linear-gradient(135deg,#ffd6e8,#fff);
+  min-height:100svh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+}
+
+/* container จำกัดความกว้าง */
+.app{
+  width:100%;
+  max-width:430px; /* iPhone Pro Max */
+  min-height:100svh;
+  position:relative;
+}
+
+/* screen */
+.screen{
+  display:none;
+  min-height:100svh;
+  padding:20px;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+.active{display:flex}
+.fade{animation:fade .8s ease}
+@keyframes fade{
+  from{opacity:0;transform:scale(.96)}
+  to{opacity:1;transform:scale(1)}
+}
+
+/* TEXT */
+h1{
+  font-size:clamp(1.6rem,5vw,2.2rem);
+}
+h2{
+  font-size:clamp(1.2rem,4vw,1.6rem);
+}
+p{
+  font-size:clamp(1rem,3.5vw,1.3rem);
+}
+
+/* PASSCODE */
+input{
+  padding:14px;
+  font-size:1.2rem;
+  width:160px;
+  border-radius:14px;
+  border:none;
+  margin-top:20px;
+  text-align:center;
+}
+button{
+  margin-top:18px;
+  padding:12px 26px;
+  border-radius:22px;
+  border:none;
+  font-size:1.05rem;
+  background:#ff5fa2;
+  color:white;
+}
+
+/* COUNTDOWN */
+.count{
+  font-size:clamp(4rem,20vw,7rem);
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.2)}
+  100%{transform:scale(1)}
+}
+
+/* CAKE */
+.cake{
+  font-size:clamp(5rem,25vw,9rem);
+  animation:bounce 1.2s infinite;
+}
+@keyframes bounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-20px)}
+}
+
+/* SURPRISE */
+.swiper-wrap{
+  width:100%;
+  overflow:hidden;
+}
+.swiper{
+  display:flex;
+  width:300%;
+  transition:.4s ease;
+}
+.page{
+  width:100%;
+  padding:20px;
+}
+.page img{
+  width:100%;
+  max-width:300px;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  border-radius:18px;
+  margin:16px auto;
+  display:block;
+}
+
+/* HEART */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:22px;
+  animation:float 5s linear;
+}
+@keyframes float{
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(-110vh);opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<audio id="bgMusic" src="music.mp3" preload="auto" loop></audio>
+
+<!-- PASSCODE -->
+<div id="pass" class="screen active fade">
+  <h1>ใส่รหัสลับของเรา 💕</h1>
+  <input id="code" type="password" maxlength="4" placeholder="****">
+  <button onclick="check()">Unlock ✨</button>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="countdown" class="screen fade">
+  <div id="num" class="count">3</div>
+</div>
+
+<!-- CAKE -->
+<div id="cake" class="screen fade">
+  <div class="cake">🎂</div>
+  <h2>แตะหน้าจอเพื่อเป่าเค้ก 💨</h2>
+</div>
+
+<!-- SURPRISE -->
+<div id="surprise" class="screen fade">
+  <div class="swiper-wrap">
+    <div class="swiper" id="swiper">
+      <div class="page">
+        <h1>Happy Birthday 🎉</h1>
+        <img src="her.jpg">
+        <p>ขอให้วันนี้เต็มไปด้วยรอยยิ้ม 💕</p>
+      </div>
+      <div class="page">
+        <h1>✨</h1>
+        <p>ขอบคุณที่เข้ามาในชีวิตเรา</p>
+      </div>
+      <div class="page">
+        <h1>💖</h1>
+        <p>รักนะ อยู่ด้วยกันนาน ๆ นะ</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const PASSCODE="1234";
+let page=0,startX=0;
+const music=document.getElementById("bgMusic");
+
+function show(a,b){
+  document.getElementById(a).classList.remove("active");
+  document.getElementById(b).classList.add("active");
+}
+
+function check(){
+  if(code.value===PASSCODE){
+    show("pass","countdown");
+    startCountdown();
+  }else alert("รหัสไม่ถูกนะ 💔");
+}
+
+function startCountdown(){
+  let n=3;
+  const el=document.getElementById("num");
+  const timer=setInterval(()=>{
+    n--;
+    el.innerText=n;
+    if(n===0){
+      clearInterval(timer);
+      show("countdown","cake");
+      music.play();
+    }
+  },1000);
+}
+
+cake.addEventListener("click",()=>{
+  show("cake","surprise");
+  hearts();
+});
+
+surprise.addEventListener("touchstart",e=>startX=e.touches[0].clientX);
+surprise.addEventListener("touchend",e=>swipe(e.changedTouches[0].clientX));
+surprise.addEventListener("mousedown",e=>startX=e.clientX);
+surprise.addEventListener("mouseup",e=>swipe(e.clientX));
+
+function swipe(end){
+  if(startX-end>50 && page<2) page++;
+  if(end-startX>50 && page>0) page--;
+  swiper.style.transform=`translateX(-${page*100}%)`;
+}
+
+function hearts(){
+  setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerText="💖";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+  },450);
+}
+</script>
+
+</body>
+</html>
